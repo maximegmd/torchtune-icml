@@ -142,15 +142,7 @@ class SyncLLMCollector(SyncDataCollector):
         logprobs = data["log_probs"]
         query_response_padding_masks = torch.ne(query_responses, self._tokenizer.pad_id)
         answers = data["answers"]
-        if hasattr(
-            self.inference_server.llm_engine.model_executor.driver_worker.worker,
-            "policy_version",
-        ):
-            policy_version = (
-                self.inference_server.llm_engine.model_executor.driver_worker.worker.policy_version.item()
-            )
-        else:
-            policy_version = 0
+        policy_version = 0
 
         response_padding_masks = torch.eq(response_tokens, self._tokenizer.pad_id)
         seq_lens = training.get_unmasked_sequence_lengths(response_padding_masks)

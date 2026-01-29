@@ -52,7 +52,7 @@ def vllm_generate(
     if generate_kwargs is None:
         generate_kwargs = {}
     generate_kwargs.setdefault("detokenize", True)
-    generate_kwargs.setdefault("prompt_logprobs", False)
+    generate_kwargs.setdefault("prompt_logprobs", 0)
     generate_kwargs.setdefault("logprobs", True)
     # Create SamplingParams from generate_kwargs
     sampling_params = SamplingParams(**generate_kwargs)

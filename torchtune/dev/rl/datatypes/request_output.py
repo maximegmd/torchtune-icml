@@ -29,9 +29,14 @@ class RequestOutput(TensorClass["nocast"]):
         def get_logprob(output):
             t = []
             for v, tid in zip(output.logprobs, output.token_ids):
-                t.append(
-                    v[tid]["logprob"] if v[tid].get("logprob") is not None else 1.0
-                )
+                tid = int(tid) if torch.is_tensor(tid) else tid  # or tid.item() if scalar tensor
+                entry = v.get(tid)  # avoids KeyError
+                if entry is None:
+                    # token id not present in logprobs dict for this position
+                    t.append(float("-inf"))  # or whatever default you want
+                else:
+                    lp = entry.get("logprob")
+                    t.append(lp if lp is not None else float("-inf"))
             return torch.tensor(t)
 
         def postproc(output):
@@ -56,10 +61,8 @@ class RequestOutput(TensorClass["nocast"]):
             if self.prompt_logprobs is not None:
                 self.prompt_logprobs = torch.tensor(
                     [
-                        v[tid].logprob if v is not None else 0.0
-                        for v, tid in _zip_strict(
-                            self.prompt_logprobs, self.prompt_token_ids
-                        )
+                        (v[int(tid)].logprob if v is not None and int(tid) in v else 0.0)
+                        for v, tid in _zip_strict(self.prompt_logprobs, self.prompt_token_ids)
                     ]
                 )
             self.prompt_token_ids = torch.tensor(self.prompt_token_ids)
