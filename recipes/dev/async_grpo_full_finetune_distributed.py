@@ -28,7 +28,7 @@ from torchtune.dev.rl.workers import (
 )
 from torchtune.recipe_interfaces import OrchestrationRecipeInterface
 from vllm import SamplingParams
-from vllm.utils import get_ip, get_open_port
+from vllm.utils.network_utils import get_ip, get_open_port
 
 log = utils.get_logger("DEBUG")
 
@@ -325,6 +325,7 @@ def recipe_main(cfg: DictConfig) -> None:
         os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
     recipe = RayGRPORecipe()
+    ray.init(address='auto')
     recipe.setup(cfg)
     recipe.run()
     recipe.cleanup()

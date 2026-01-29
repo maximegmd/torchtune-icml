@@ -9,7 +9,7 @@ import os
 import ray
 import torch
 from readerwriterlock import rwlock
-from torchtune import utils
+from torchtune import utils, training
 from torchtune.dev.rl.utils import stateless_init_process_group
 
 log = utils.get_logger("DEBUG")
@@ -38,6 +38,7 @@ class VLLMParameterServer:
 
         self.rank = int(os.environ["RANK"])
         self.world_size = int(os.environ["WORLD_SIZE"])
+        self.seed = training.set_seed(seed=cfg.training.seed)
         assert self.rank == self.world_size - 1
 
     def register_model_metadata(self, model_metadata):

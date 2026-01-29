@@ -15,7 +15,7 @@ dependencies = [
 
     # Hugging Face integrations
     "datasets",
-    "huggingface_hub[hf_transfer]",
+    "huggingface_hub",
     "safetensors",
 
     # Kaggle Integrations
@@ -67,12 +67,12 @@ async_rl = [
     "torchrl @ git+https://github.com/pytorch/rl@0475cbf64de0cdf5f185a77badaa6eb241c63b0b",
 
     # We will update this to a stable release soon!
-    "tensordict @ git+https://github.com/pytorch/tensordict@c61d045aaadf6c0625706a3670fc6a741f31f1b0",
+    "tensordict",
 
     # Regular PyPI dependencies
     "ray",
     "readerwriterlock",
-    "vllm==0.8.4",
+    "vllm==0.14.1",
     "wandb",
 
     # For working w/ math datasets in default config

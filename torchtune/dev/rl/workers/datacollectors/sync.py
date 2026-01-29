@@ -27,7 +27,7 @@ from torchtune import utils
 from torchtune.dev.rl.datatypes import Trajectory
 from torchtune.dev.rl.utils import stateless_init_process_group
 from vllm import LLM
-from vllm.worker.worker import Worker
+from vllm.v1.worker.gpu_worker  import Worker
 
 log = utils.get_logger()
 
@@ -57,6 +57,9 @@ class SyncLLMCollector(SyncDataCollector):
     ):
         if async_envs:
             raise NotImplementedError
+        
+        self.frames_per_batch = dialog_turns_per_batch
+        self.total_frames = total_dialog_turns
         self.cfg = cfg
         self.rollout_queue = queue
         self.worker_id = worker_id
@@ -70,7 +73,7 @@ class SyncLLMCollector(SyncDataCollector):
             enforce_eager=True,
             enable_chunked_prefill=True,
             dtype="bfloat16",
-            worker_cls=VLLMWorkerWrapper,
+            worker_cls="torchtune.dev.rl.workers.datacollectors.sync.VLLMWorkerWrapper",
             tensor_parallel_size=self.tp_size,
             **self.engine_args,
         )

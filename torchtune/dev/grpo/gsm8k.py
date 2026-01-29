@@ -52,7 +52,7 @@ def sft_gsm_transform(problem: dict[str, str]) -> dict[str, str]:
 def gsm8k_dataset(
     tokenizer: ModelTokenizer,
     *,
-    source: str = "openai/gsm8k",
+    source: str = "/data/maxime/datasets/openai/gsm8k",
     filter_fn: Optional[Callable] = None,
     split: str = "train",
     name: str = "main",

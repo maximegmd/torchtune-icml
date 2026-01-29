@@ -19,7 +19,6 @@ from huggingface_hub import snapshot_download
 from huggingface_hub.utils import GatedRepoError, RepositoryNotFoundError
 
 from kagglehub import model_download
-from kagglehub.auth import set_kaggle_credentials
 from kagglehub.exceptions import KaggleApiHTTPError
 from kagglehub.handle import parse_model_handle
 from torchtune._cli.subcommand import Subcommand

@@ -16,8 +16,8 @@
 # won't help here. This is instead launching just the controller, which is a CPU process. The controller will in turn launch every other worker.
 
 name: grpo_async_qwen3b
-output_dir: /tmp/checkpoints/${name}
-base_model_path: /tmp/Qwen2.5-3B
+output_dir: /tmp/checkpoints/grpo_async
+base_model_path: ./Qwen2.5-3B
 
 # Model architecture (Qwen2.5-3B)
 model:
@@ -36,9 +36,9 @@ shuffle: False
 
 # All orchestration args
 orchestration:
-  num_inference_workers: 4
+  num_inference_workers: 1
   num_postprocessing_workers: 1
-  num_training_workers: 2
+  num_training_workers: 1
   replay_buffer_size: ${inference.batch_size}  # TODO: Right now this can't be bigger, or else we'll get padding issues
   num_steps: 250
 
@@ -66,6 +66,7 @@ postprocessing:
       model-00002-of-00002.safetensors,
     ]
     model_type: QWEN2
+    output_dir: ${output_dir}
 
 # All training args
 training:
@@ -110,7 +111,8 @@ reward_functions:
 
 # All logging args
 metric_logger:
-  _component_: torchtune.training.metric_logging.WandBLogger
+  _component_: torchtune.training.metric_logging.DiskLogger
+  output_fmt: "jsonl"
   log_dir: ${output_dir}/logs
 
 log_every_n_steps: 1

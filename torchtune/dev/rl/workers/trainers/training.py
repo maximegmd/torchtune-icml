@@ -75,17 +75,29 @@ class TrainingWorker:
         for var in environment_variables:
             os.environ[var] = str(environment_variables[var])
 
+        print(f"[BEFORE INIT_PROCESS_GROUP] RANK={os.environ['RANK']} WORLD_SIZE={os.environ['WORLD_SIZE']}", flush=True)
+    
         if not torch.distributed.is_initialized():
             torch.distributed.init_process_group(backend=self.distributed_backend)
-
+        
+        print(f"[AFTER INIT_PROCESS_GROUP] RANK={os.environ['RANK']}", flush=True)
+        
         self.rank = int(os.environ["RANK"])
         self.world_size = int(os.environ["WORLD_SIZE"])
+        
+        print(f"[BEFORE NEW_GROUP] RANK={self.rank} creating group with ranks={list(range(self.world_size - 1))}", flush=True)
+        
         self.fsdp_group = torch.distributed.new_group(
-            ranks=list(range(self.world_size - 1)), use_local_synchronization=True
+            ranks=list(range(self.world_size - 1)), 
+            use_local_synchronization=True
         )
+        
+        print(f"[AFTER NEW_GROUP] RANK={self.rank}", flush=True)
         self.device_mesh = torch.distributed.device_mesh.DeviceMesh.from_group(
             self.fsdp_group, device_type="cuda"
         )
+
+        print(f"[AFTER NEW_GROUP] Device mesh", flush=True)
 
         self._is_rank_zero = self.rank == 0
 
@@ -107,8 +119,10 @@ class TrainingWorker:
                 "enable_activation_offloading should only be True when enable_activation_checkpointing is True"
             )
 
+        print("Pre set seed...", flush=True)
         # Recipe state
-        self.seed = training.set_seed(seed=cfg.training.seed)
+        self.seed = training.set_seed(seed=cfg.training.get("seed", 42))
+        print("Post set seed...", flush=True)
         self.global_step = 0
         self._steps_run = 0
         self._total_dialog_turns = cfg.orchestration.num_steps
@@ -117,10 +131,14 @@ class TrainingWorker:
         self.save_every_n_steps = cfg.training.save_every_n_steps
         self._ppo_epochs = cfg.training.ppo_epochs
 
+        print("Loading...", flush=True)
+
         # Model and optimizer setup
         checkpoint_dict = self.load_checkpoint(
             cfg_checkpointer=cfg.training.checkpointer
         )
+
+        print("Loaded checkpoint.", flush=True)
         self._compile = cfg.training.get("compile", False)
         self._model = self._setup_model(
             cfg_model=cfg.model,
@@ -130,6 +148,8 @@ class TrainingWorker:
             fsdp_cpu_offload=self.fsdp_cpu_offload,
             model_state_dict=checkpoint_dict[training.MODEL_KEY],
         )
+
+        print("Setup model.", flush=True)
         self._optimizer = self._setup_optimizer(cfg_optimizer=cfg.training.optimizer)
         self._loss_fn = config.instantiate(cfg.training.loss)
         if isinstance(self._loss_fn, modules.loss.RLLoss):
